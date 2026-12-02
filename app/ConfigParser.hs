@@ -30,6 +30,8 @@ parseConfiguration bytes = do
   layers <- mapM parseLayer (findChildren (unqual "Layer") layersEl)
 
   Right (HaskapeConfiguration (Vec dx dy) shadeS fallBk layers)
+  -- [Code quality] [-0.1]
+  -- The line below is a leftover instruction to somebody, not sure who.
   -- ^ adjust `Vec dx dy` to however your Vec type is constructed
 
 -- ---------------------------------------------------------------------------
@@ -91,5 +93,10 @@ parseColor ('#' : cs@[r1, r2, g1, g2, b1, b2])
   where byte hi lo = fromIntegral (digitToInt hi * 16 + digitToInt lo)
 parseColor s = Left $ "Invalid color (expected #RRGGBB): " ++ show s
 
+-- [Code quality] [-0.1]
+-- `trim` is defined here and a second time in CommandLine.hs
+-- (which even exports it, and tests it in MainSpec). The two definitions are
+-- written differently for the same behaviour. Import the exported one, or move
+-- it to one shared module.
 trim :: String -> String
 trim = f . f where f = reverse . dropWhile isSpace

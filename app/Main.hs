@@ -1,3 +1,11 @@
+-- [Correctness and testing] [-0.1]
+-- The pure modules are well tested with hspec (76 examples),
+-- but nothing exercises this module: `parseCommandLine`, the choice and
+-- composition of the rendering pipeline in `main`, `Dem.loadGrid`,
+-- `ConfigParser.loadConfiguration` and `Shade.saveImage` are never run by a
+-- test. `MainSpec` is named after this module yet only tests `CommandLine`.
+-- The behaviour is correct when run by hand, so the penalty is small.
+
 module Main (main) where
 
 import Control.Exception (IOException, try)
@@ -29,6 +37,14 @@ parseCommandLine = do
         exitFailure
       Right cfg -> pure cfg
 
+-- [Functional design] [-0.1]
+-- The rendering pipeline is composed inside `main`: scaling the
+-- grid, choosing between the direct path and the `scaleDown` path according to
+-- `outputWidth`, building the full-size pixel vector. This is pure
+-- computation (it ends in a function `Int -> PixelRGB8` and a size) written in
+-- the IO layer, so it is out of reach of the tests. A pure function such as
+-- `render :: Config -> HaskapeConfiguration -> Grid -> (Int, Int, Int -> PixelRGB8)`
+-- would leave `main` with reading, writing and error messages.
 main :: IO ()
 main = do
   cfg <- parseCommandLine

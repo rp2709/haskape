@@ -1,3 +1,11 @@
+-- [Functional design] [-0.2]
+-- This module has no export list and mixes the pure model of
+-- the terrain (grid, slope, scaling) with file IO (`loadGrid` reads the PNG);
+-- `Shade.hs` does the same with `saveImage` among its pure shading functions.
+-- It also defines `Vec`, which the configuration and the shading use, so every
+-- other module depends on the one that reads files. A separate module for
+-- the IO (reading and writing images) would keep the pure modules pure.
+
 module Dem where
 
 import Codec.Picture hiding (Pixel, pixelAt, PixelRGB8(..))
@@ -76,6 +84,15 @@ scaleParams altMin altMax lo hi
     range  = hi - lo
     factor = (altMax - altMin) / range
 
+-- [Correctness and testing] [-0.1]
+-- Wrong result on the bottom row. For `y == h-1` the vertical
+-- slope subtracts `sampleAt g (i - (h - 1) * w)`, which is the cell of the
+-- TOP row, not of the previous row (that would be `i - w`). The two only
+-- coincide when `h == 2`, which is exactly the grid the test uses ("uses the
+-- matching cell of the previous row on the bottom edge", a 3x2 grid), so the
+-- test passes. Checked in ghci on a 3x3 grid with rows 0, 50, 100: the bottom
+-- row gives dy = 100 instead of 50. Every real image (height > 2) gets a
+-- wrong last row of slopes, hence wrong shading and layer choice there.
 slopeAt :: Grid -> Int -> (Float, Float)
 slopeAt g i = (dx, dy)
   where

@@ -51,6 +51,9 @@ optionDescriptions =
   , Option ['a'] ["altitude-range"]
       (ReqArg (\value opts -> opts { optRange = Just value }) "MIN,MAX")
       "altitudes mapped to the darkest and lightest input samples"
+  -- [Correctness and testing] [-0.1]
+  -- A bad value such as `--output-width=abc` crashes the program with the
+  -- uncaught exception `Prelude.read: no parse`, no message and no usage.
   , Option ['w'] ["output-width"]
       (OptArg (\value opts -> case value of
         Nothing -> opts { optOutputWidth = Nothing}

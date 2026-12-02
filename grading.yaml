@@ -1,0 +1,14 @@
+team:
+  - Perret Raphaël
+
+scores:
+  functional_design: 0.7
+  types_and_data_modelling: 0.8
+  use_of_haskell_concepts: 1.0
+  code_quality: 0.8
+  correctness_and_testing: 0.7
+
+penalty: -1.5 # very late proposal
+
+total: 2.5
+grade: 3.5
